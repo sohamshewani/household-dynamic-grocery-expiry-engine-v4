@@ -1,0 +1,34 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "config.h"
+#include "ocr_processor.h"
+#include "barcode_hasher.h"
+#include "sqlite_manager.h"
+#include "forecasting_engine.h"
+
+int main(int argc, char *argv[]) {
+    // Initialize configurations
+    config_t config = init_config();
+
+    // Process OCR data
+    ocr_data_t ocr_data = process_ocr_data();
+
+    // Hash barcodes
+    barcode_hash_t barcodes = hash_barcodes(ocr_data.barcodes);
+
+    // Manage SQLite database
+    sqlite_manager_t db_manager = manage_sqlite_db(barcodes);
+
+    // Forecast expirations
+    forecast_results_t forecast_results = forecast_expirations(db_manager.expiry_data);
+
+    // Cleanup
+    free_ocr_data(&ocr_data);
+    free_barcode_hash(&barcodes);
+    free_sqlite_manager(&db_manager);
+    free_forecast_results(&forecast_results);
+    free_config(&config);
+
+    return 0;
+}
